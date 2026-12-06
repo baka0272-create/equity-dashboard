@@ -1,0 +1,2 @@
+# Sample URL list for fetch.py (copy to urls.txt). Public homepages only.
+https://www.federalreserve.gov/newsevents.htm

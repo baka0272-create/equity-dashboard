@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MORNING MARKET BRIEFING | 예시 데이터 (Sample Data)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb; --surface: #ffffff; --surface-alt: #eef2f7; --border: #dce3ed;
+      --text: #0f172a; --text-muted: #475569; --text-faint: #64748b;
+      --accent: #0f3d68; --accent-soft: #e6eff8;
+      --up: #15803d; --up-bg: #dcfce7; --down: #b91c1c; --down-bg: #fee2e2;
+      --flat: #475569; --flat-bg: #e2e8f0; --warn: #b45309; --warn-bg: #fef3c7;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    body.dark {
+      --bg: #0b111e; --surface: #131c2e; --surface-alt: #1b263d; --border: #283652;
+      --text: #f1f5f9; --text-muted: #cbd5e1; --text-faint: #94a3b8;
+      --accent: #60a5fa; --accent-soft: #1e3a5f; --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    body.kr-theme { --up: #dc2626; --up-bg: #fee2e2; --down: #2563eb; --down-bg: #dbeafe; }
+    body.dark.kr-theme { --up: #f87171; --up-bg: rgba(220, 38, 38, 0.2); --down: #60a5fa; --down-bg: rgba(37, 99, 235, 0.2); }
+    body.dark:not(.kr-theme) { --up: #4ade80; --up-bg: rgba(21, 128, 61, 0.22); --down: #f87171; --down-bg: rgba(185, 28, 28, 0.22); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; font-size: 13.5px; padding-bottom: 76px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1340px; margin: 0 auto; padding: 0 20px; }
+    .masthead { background: var(--surface); border-bottom: 2px solid var(--text); padding: 15px 0; position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow); }
+    .masthead-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; }
+    .brand-title { font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-meta { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+    .sample-note { display:inline-block; margin-top:4px; font-size:11px; font-weight:700; color: var(--warn); background: var(--warn-bg); padding:2px 8px; border-radius:4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { background: var(--surface-alt); border: 1px solid var(--border); color: var(--text); padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .headline-banner { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 20px 0; box-shadow: var(--shadow); }
+    .headline-label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 8px; }
+    .headline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
+    .headline-item { background: var(--surface-alt); padding: 12px 14px; border-radius: 6px; border: 1px solid var(--border); }
+    .headline-item h3 { font-size: 13.5px; font-weight: 800; margin-bottom: 4px; }
+    .headline-item p { font-size: 12px; color: var(--text-muted); }
+    .section { margin-top: 28px; }
+    .section-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid var(--border); padding-bottom: 8px; margin-bottom: 14px; gap: 10px; }
+    .section-num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 800; color: var(--accent); margin-right: 6px; }
+    .section-title { font-size: 16px; font-weight: 800; }
+    .section-sub { font-size: 12px; color: var(--text-faint); }
+    .intraday-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .intraday-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .intraday-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .intraday-ohlc { display: flex; flex-wrap: wrap; gap: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--surface-alt); padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; }
+    .chart-box { position: relative; width: 100%; height: 220px; background: var(--surface-alt); border-radius: 6px; padding: 8px; }
+    .chart-tooltip { position: absolute; top: 10px; right: 12px; background: var(--surface); border: 1px solid var(--border); padding: 6px 10px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; pointer-events: none; box-shadow: var(--shadow); }
+    .macro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .macro-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 13px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+    .macro-card:hover { border-color: var(--accent); }
+    .macro-card.selected { border: 2px solid var(--accent); }
+    .macro-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .macro-name { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .up { color: var(--up); background: var(--up-bg); }
+    .down { color: var(--down); background: var(--down-bg); }
+    .flat { color: var(--flat); background: var(--flat-bg); }
+    .warn { color: var(--warn); background: var(--warn-bg); }
+    .macro-val-row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 4px; }
+    .macro-val { font-size: 19px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .macro-note { font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px; }
+    .macro-meta { font-size: 10.5px; color: var(--text-faint); border-top: 1px dashed var(--border); padding-top: 6px; display: flex; justify-content: space-between; gap: 4px; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+    .search-input { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 12px; min-width: 190px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; box-shadow: var(--shadow); }
+    .card.read { opacity: 0.65; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .cat-tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .card-summary { font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .deep-dive { background: var(--surface-alt); border-radius: 6px; padding: 10px; font-size: 12px; margin-top: 8px; display: none; }
+    .deep-dive.open { display: block; }
+    .deep-dive li { margin-left: 16px; margin-bottom: 4px; color: var(--text-muted); }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: var(--text-faint); }
+    .voice-quote { background: var(--surface-alt); border-left: 3px solid var(--accent); padding: 8px 10px; font-size: 12px; font-style: italic; margin: 8px 0; border-radius: 0 4px 4px 0; }
+    .holdings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 14px; }
+    .holding-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+    .ticker-lg { font-size: 18px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .holding-block { margin-bottom: 8px; font-size: 12.5px; }
+    .holding-label { font-weight: 700; color: var(--accent); font-size: 11.5px; }
+    .pnl-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-top: 10px; font-size: 12px; }
+    .pnl-inputs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .pnl-inputs input { width: 82px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .check-list { display: grid; gap: 8px; }
+    .check-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .check-item.done { opacity: 0.6; text-decoration: line-through; }
+    .heatmap-sectors { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .sector-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .sector-title { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; }
+    .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+    .tile { padding: 8px 6px; border-radius: 6px; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer; }
+    .tile-sym { font-weight: 800; font-size: 12.5px; }
+    .tile-chg { font-size: 11px; margin-top: 2px; }
+    .url-bar { position: fixed; bottom: 12px; right: 16px; background: var(--surface); border: 1.5px solid var(--accent); border-radius: 8px; padding: 8px 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); display: none; align-items: center; gap: 8px; z-index: 90; max-width: 92vw; }
+    .url-bar.show { display: flex; }
+    .url-bar input { width: 280px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-alt); color: var(--text); font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @media print {
+      .masthead, .filter-bar, .toolbar, .url-bar { display: none !important; }
+      body { background: #fff; color: #000; }
+      .deep-dive { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div>
+        <div class="brand-kicker">KOREAN MORNING MARKET BRIEFING · TEMPLATE</div>
+        <div class="brand-title">MORNING MARKET BRIEFING</div>
+        <div class="brand-meta">기준 시각: 예시 (KST)</div>
+        <div class="sample-note">예시 데이터 / Sample data — 모든 수치·뉴스·종목은 화면 구성 예시이며 실제 시세나 투자 권유가 아닙니다.</div>
+      </div>
+      <div class="toolbar">
+        <button id="colorToggleBtn" class="btn" onclick="toggleColorScheme()">색상: 미국식 (상승 녹색)</button>
+        <button id="darkToggleBtn" class="btn" onclick="toggleDarkMode()">다크 모드</button>
+        <button class="btn" onclick="downloadHtml()">HTML 파일 저장</button>
+        <button class="btn" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="headline-banner">
+      <div class="headline-label">TOP MARKET HEADLINES · 예시</div>
+      <div class="headline-grid">
+        <div class="headline-item"><h3>1. 예시 헤드라인: 미국 지수 마감 요약</h3><p>여기에 주요 지수 마감과 원인을 1~2줄로 요약합니다. <a href="https://www.google.com/finance/quote/.INX:INDEXSP" target="_blank" rel="noopener noreferrer">[Google Finance]</a></p></div>
+        <div class="headline-item"><h3>2. 예시 헤드라인: KOSPI·환율</h3><p>국내 지수와 원/달러 흐름을 요약합니다. <a href="https://www.google.com/finance/quote/KOSPI:KRX" target="_blank" rel="noopener noreferrer">[Google Finance]</a></p></div>
+        <div class="headline-item"><h3>3. 예시 헤드라인: 이번 주 주요 일정</h3><p>CPI·FOMC 등 주요 이벤트를 요약합니다. <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">[Federal Reserve]</a></p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">01</span><span class="section-title">MACRO SNAPSHOT &amp; RISK GAUGES</span></div>
+        <div class="section-sub">시간별 흐름 차트 · 카드 클릭 시 전환 · 예시 데이터</div>
+      </div>
+      <div class="intraday-panel">
+        <div class="intraday-top">
+          <div><strong id="chartTitle" style="font-size:14px;"></strong>
+            <span style="font-size:11.5px; color:var(--text-faint); margin-left:8px;">(상단 탭 또는 하단 카드 클릭 시 전환)</span></div>
+          <div id="intradayTabs" class="intraday-tabs"></div>
+        </div>
+        <div id="intradayOhlc" class="intraday-ohlc"></div>
+        <div class="chart-box">
+          <svg id="intradaySvg" width="100%" height="100%" viewBox="0 0 900 200" preserveAspectRatio="none"></svg>
+          <div id="chartTooltip" class="chart-tooltip">차트 점 위에 마우스를 올리면 시간별 수치가 표시됩니다.</div>
+        </div>
+      </div>
+      <div id="macroGrid" class="macro-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">02</span><span class="section-title">PRE-MARKET &amp; AFTER-HOURS FLOW</span></div>
+        <div class="section-sub">예시 데이터</div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>구분 / 티커</th><th>정규장 종가</th><th>직전 애프터마켓</th><th>애프터마켓 등락률</th><th>금일 프리마켓</th><th>기준 시각 (KST)</th><th>비고</th></tr></thead>
+        <tbody id="premarketBody"></tbody>
+      </table></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">03</span><span class="section-title">UPCOMING CALENDAR (향후 10일)</span></div>
+        <div class="section-sub">경제지표·FOMC·리밸런싱·실적 (예시)</div>
+      </div>
+      <div class="filter-bar">
+        <button class="btn active" onclick="filterCalendar('ALL', this)">전체 일정</button>
+        <button class="btn" onclick="filterCalendar('MACRO', this)">경제지표·FOMC</button>
+        <button class="btn" onclick="filterCalendar('MARKET', this)">법원·리밸런싱</button>
+        <button class="btn" onclick="filterCalendar('EARNINGS', this)">실적·기업이벤트</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>날짜</th><th>KST 시각</th><th>분류</th><th>일정 항목</th><th>관련 종목</th><th>확인 상태</th></tr></thead>
+        <tbody id="calendarBody"></tbody>
+      </table></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">04</span><span class="section-title">US POLITICS &amp; POLICY DESK</span></div>
+        <div class="section-sub">백악관·의회·사법 (예시)</div>
+      </div>
+      <div class="filter-bar">
+        <button class="btn active" onclick="filterUsPol('ALL', this)">전체</button>
+        <button class="btn" onclick="filterUsPol('WH', this)">백악관·관세·통상</button>
+        <button class="btn" onclick="filterUsPol('CONGRESS', this)">의회·입법·청문회</button>
+        <button class="btn" onclick="filterUsPol('COURT', this)">사법·규제·선거구도</button>
+      </div>
+      <div id="usPolGrid" class="cards-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">05</span><span class="section-title">GLOBAL INTELLIGENCE · 5대 분야 주요 뉴스</span></div>
+        <div class="section-sub" id="readCounter"></div>
+      </div>
+      <div class="filter-bar">
+        <button class="btn active" onclick="filterNews('ALL', this)">전체</button>
+        <button class="btn" onclick="filterNews('TECH', this)">테크·AI·반도체</button>
+        <button class="btn" onclick="filterNews('USPOL', this)">미국정치·정책</button>
+        <button class="btn" onclick="filterNews('GEOPOL', this)">국제정치·지정학</button>
+        <button class="btn" onclick="filterNews('SCITECH', this)">과학기술·우주·바이오</button>
+        <button class="btn" onclick="filterNews('MACROKR', this)">거시경제·국내장</button>
+        <input type="text" id="newsSearch" class="search-input" placeholder="뉴스 키워드·티커 검색..." oninput="renderNews()" />
+      </div>
+      <div id="newsGrid" class="cards-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">06</span><span class="section-title">KEY VOICES · 연준 · 글로벌 IB · 헤지펀드</span></div>
+        <div class="section-sub">원문 출처 링크가 확인된 인용만 수록하는 자리 (예시)</div>
+      </div>
+      <div class="filter-bar">
+        <button class="btn active" onclick="filterVoices('ALL', this)">전체 보기</button>
+        <button class="btn" onclick="filterVoices('FED', this)">연준·중앙은행</button>
+        <button class="btn" onclick="filterVoices('IB', this)">글로벌 IB 리서치</button>
+        <button class="btn" onclick="filterVoices('HEDGE', this)">헤지펀드·13F</button>
+        <button class="btn" onclick="filterVoices('GURU', this)">월가 구루</button>
+      </div>
+      <div id="voicesGrid" class="cards-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">07</span><span class="section-title">오늘 볼 것 3가지 · CHECKLIST</span></div>
+        <div class="section-sub" id="checkProgress"></div>
+      </div>
+      <div id="checkList" class="check-list"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">08</span><span class="section-title">보유 종목 (예시) · AAPL, MSFT, KO, JNJ, XOM</span></div>
+        <div class="section-sub">예시 종가·공시·어닝콜 요점 및 평가손익 계산기 (입력값은 브라우저에만 저장)</div>
+      </div>
+      <div id="holdingsGrid" class="holdings-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div><span class="section-num">09</span><span class="section-title">관심종목 (예시) · 변동 현황 및 섹터 히트맵</span></div>
+        <div class="section-sub">±3% 이상 급등락 하이라이트 · 예시 데이터</div>
+      </div>
+      <div class="filter-bar">
+        <button id="viewTableBtn" class="btn active" onclick="setWatchView('TABLE')">분석 테이블 뷰</button>
+        <button id="viewHeatBtn" class="btn" onclick="setWatchView('HEATMAP')">섹터 히트맵 뷰</button>
+        <button id="moverOnlyBtn" class="btn" onclick="toggleMoversOnly()">±3% 이상 급등락만 보기</button>
+        <input type="text" id="watchSearch" class="search-input" placeholder="티커 또는 섹터 검색..." oninput="renderWatchlist()" />
+      </div>
+      <div id="watchTableWrap" class="table-wrap"><table>
+        <thead><tr><th>티커</th><th>섹터</th><th>전일 종가</th><th>등락률</th><th>핵심 변동 사유 / 특이사항</th><th>출처</th></tr></thead>
+        <tbody id="watchTableBody"></tbody>
+      </table></div>
+      <div id="watchHeatmapWrap" class="heatmap-sectors" style="display:none;"></div>
+    </section>
+  </main>
+
+  <div id="urlBar" class="url-bar">
+    <span style="font-size:11.5px; font-weight:700; color:var(--accent);">원문 URL 복사됨:</span>
+    <input type="text" id="urlBarInput" readonly onclick="this.select()" />
+    <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="copyUrlBar()">복사</button>
+    <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="document.getElementById('urlBar').classList.remove('show')">닫기</button>
+  </div>
+
+  <script>
+    // ===== SAMPLE DATA (예시 데이터) — replace with your data layer output =====
+    const macroData = [
+      { id: "SPX", name: "S&P 500 지수", value: "5,000.00", change: "-1.00%", dir: "down", note: "예시: 지수 마감 해석 1줄.", time: "예시 마감", source: "Google Finance", url: "https://www.google.com/finance/quote/.INX:INDEXSP", prevClose: 5050.5,
+        series: [{t:"09:35 ET",v:5040},{t:"11:00 ET",v:5010},{t:"13:00 ET",v:5025},{t:"15:00 ET",v:4990},{t:"16:00 ET",v:5000}] },
+      { id: "IXIC", name: "나스닥 종합", value: "16,000.00", change: "-1.50%", dir: "down", note: "예시: 기술주 흐름 해석 1줄.", time: "예시 마감", source: "Google Finance", url: "https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ", prevClose: 16243.6,
+        series: [{t:"09:35 ET",v:16200},{t:"11:00 ET",v:16080},{t:"13:00 ET",v:16120},{t:"15:00 ET",v:15980},{t:"16:00 ET",v:16000}] },
+      { id: "KOSPI", name: "KOSPI (전일 종가)", value: "2,600.00", change: "+0.50%", dir: "up", note: "예시: 국내장 해석 1줄.", time: "예시 15:30 KST", source: "Google Finance", url: "https://www.google.com/finance/quote/KOSPI:KRX", prevClose: 2587.06,
+        series: [{t:"09:05 KST",v:2590},{t:"11:00 KST",v:2605},{t:"13:00 KST",v:2595},{t:"15:30 KST",v:2600}] },
+      { id: "USDKRW", name: "원/달러 환율", value: "1,350.00원", change: "-0.10%", dir: "down", note: "예시: 환율 해석 1줄.", time: "예시", source: "Google Finance", url: "https://www.google.com/finance/quote/USD-KRW", prevClose: 1351.35,
+        series: [{t:"09:00",v:1352},{t:"13:00",v:1349},{t:"17:00",v:1351},{t:"22:00",v:1350}] },
+      { id: "US10Y", name: "미국 10년물 국채금리", value: "4.20%", change: "-0.03%p", dir: "down", note: "예시: 금리 해석 1줄.", time: "예시", source: "FRED", url: "https://fred.stlouisfed.org/series/dgs10", prevClose: 4.23,
+        series: [{t:"08:30 ET",v:4.24},{t:"11:00 ET",v:4.21},{t:"14:00 ET",v:4.22},{t:"16:00 ET",v:4.20}] },
+      { id: "FEDRATE", name: "연준 기준금리 (목표 범위)", value: "예시", change: "동결", dir: "flat", note: "예시: 다음 FOMC 관전 포인트.", time: "연방준비제도", source: "Federal Reserve", url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", prevClose: 0, series: null },
+      { id: "VIX", name: "CBOE VIX [Risk]", value: "18.00", change: "+5.00%", dir: "up", note: "예시: 변동성 해석 1줄.", time: "예시", source: "CBOE", url: "https://www.google.com/finance/quote/VIX:INDEXCBOE", prevClose: 17.14,
+        series: [{t:"08:30 CT",v:17.3},{t:"11:00 CT",v:17.9},{t:"13:00 CT",v:18.2},{t:"15:15 CT",v:18.0}] }
+    ];
+
+    const premarketData = [
+      { ticker: "S&P 500 선물 (ES=F)", reg: "5,000.00 (-1.00%)", after: "예시", afterChg: "예시", dir: "flat", pre: "예시", time: "예시", note: "예시 비고" },
+      { ticker: "AAPL (예시 보유)", reg: "$200.00 (+1.00%)", after: "$200.50", afterChg: "+0.25%", dir: "up", pre: "예시", time: "예시", note: "예시 비고" },
+      { ticker: "MSFT (예시 보유)", reg: "$400.00 (-0.50%)", after: "$399.00", afterChg: "-0.25%", dir: "down", pre: "예시", time: "예시", note: "예시 비고" }
+    ];
+
+    const calendarData = [
+      { date: "예시 (수)", kst: "22:30", type: "MACRO", title: "미국 소비자물가지수(CPI) 발표", tickers: "전 섹터", status: "공식 확인 (BLS)" },
+      { date: "예시 (목)", kst: "04:00", type: "MACRO", title: "FOMC 기준금리 결정 및 기자회견", tickers: "전 섹터·환율", status: "공식 확인 (Fed)" },
+      { date: "예시 (금)", kst: "장 마감 후", type: "MARKET", title: "지수 정기 리밸런싱", tickers: "중소형주", status: "공식 확인" },
+      { date: "예시 (토)", kst: "06:00", type: "EARNINGS", title: "예시 기업 분기 실적 발표", tickers: "AAPL", status: "예정 (미확정)" }
+    ];
+
+    const usPolData = [
+      { id: "p1", cat: "WH", catLabel: "백악관·관세·통상", title: "예시: 관세·통상 정책 업데이트", summary: "백악관·USTR 발표를 2~3줄로 요약하는 자리입니다.", facts: ["사실: 확인된 사실 1줄.", "해석: 시장 영향 1줄."], source: "USTR", url: "https://ustr.gov/about-us/policy-offices/press-office/press-releases" },
+      { id: "p2", cat: "CONGRESS", catLabel: "의회·입법·청문회", title: "예시: 의회 예산·청문회 동향", summary: "의회 일정과 쟁점을 요약하는 자리입니다.", facts: ["사실: 확인된 사실 1줄.", "해석: 시장 영향 1줄."], source: "POLITICO", url: "https://www.politico.com/congress" },
+      { id: "p3", cat: "COURT", catLabel: "사법·규제·선거구도", title: "예시: 주요 판결·규제 동향", summary: "법원 판결과 규제 변화를 요약하는 자리입니다.", facts: ["사실: 확인된 사실 1줄.", "해석: 시장 영향 1줄."], source: "SCOTUSblog", url: "https://www.scotusblog.com/" }
+    ];
+
+    const newsData = [
+      { id: "n1", cat: "TECH", catLabel: "테크·AI·반도체", title: "예시: AI·반도체 뉴스 헤드라인", summary: "헤드라인과 한국어 1~2줄 코멘트가 들어가는 자리입니다.", facts: ["사실: 1줄.", "해석: 1줄."], source: "예시 출처", url: "https://www.google.com/finance" },
+      { id: "n2", cat: "USPOL", catLabel: "미국정치·정책", title: "예시: 고용·물가 지표 발표", summary: "지표 결과와 의미를 요약합니다.", facts: ["사실: 1줄.", "해석: 1줄."], source: "BLS", url: "https://www.bls.gov/" },
+      { id: "n3", cat: "GEOPOL", catLabel: "국제정치·지정학", title: "예시: 유가·금 등 원자재 동향", summary: "원자재 흐름을 요약합니다.", facts: ["사실: 1줄.", "해석: 1줄."], source: "예시 출처", url: "https://www.google.com/finance" },
+      { id: "n4", cat: "SCITECH", catLabel: "과학기술·우주·바이오", title: "예시: 헬스케어·바이오 섹터 동향", summary: "섹터 순환매 흐름을 요약합니다.", facts: ["사실: 1줄.", "해석: 1줄."], source: "예시 출처", url: "https://www.google.com/finance" },
+      { id: "n5", cat: "MACROKR", catLabel: "거시경제·국내장", title: "예시: KOSPI·환율 마감", summary: "국내장과 환율을 요약합니다.", facts: ["사실: 1줄.", "해석: 1줄."], source: "예시 출처", url: "https://www.google.com/finance/quote/KOSPI:KRX" }
+    ];
+
+    const voicesData = [
+      { group: "FED", name: "예시: 연준 인사", role: "FOMC 위원", date: "예시 일시", stance: "예시 스탠스", stanceClass: "flat", quote: "원문 링크가 확인된 직접 인용만 이 자리에 넣습니다.", interp: "해석: 1줄.", source: "Federal Reserve", url: "https://www.federalreserve.gov/newsevents/speeches.htm" },
+      { group: "HEDGE", name: "예시: 헤지펀드 13F 요약", role: "SEC Form 13F", date: "예시 분기", stance: "포지션 변동 요약", stanceClass: "flat", quote: "최신 13F 공시에서 확인된 변동만 요약합니다.", interp: "해석: 1줄.", source: "SEC EDGAR", url: "https://www.sec.gov/edgar/searchedgar/companysearch" }
+    ];
+
+    const checklistData = [
+      { id: "c1", time: "거시", text: "예시: 이번 주 CPI·FOMC 시나리오 점검" },
+      { id: "c2", time: "국내장", text: "예시: KOSPI 개장 수급 점검" },
+      { id: "c3", time: "보유 종목", text: "예시: 보유 종목 선물·프리마켓 방향 확인" }
+    ];
+
+    const holdingsData = [
+      { ticker: "AAPL", name: "Apple Inc. (예시)", price: 200.00, chg: "+1.00%", dir: "up", nextEarn: "예시 일정", sec: "예시: 최근 7일 SEC 공시", secUrl: "https://www.sec.gov/edgar/browse/?CIK=0000320193", issue: "예시 이슈 1줄.", earningNotes: ["예시 어닝콜 요점 1", "예시 어닝콜 요점 2"] },
+      { ticker: "MSFT", name: "Microsoft Corp. (예시)", price: 400.00, chg: "-0.50%", dir: "down", nextEarn: "예시 일정", sec: "예시: 최근 7일 SEC 공시", secUrl: "https://www.sec.gov/edgar/browse/?CIK=0000789019", issue: "예시 이슈 1줄.", earningNotes: ["예시 어닝콜 요점 1", "예시 어닝콜 요점 2"] },
+      { ticker: "KO", name: "Coca-Cola Co. (예시)", price: 60.00, chg: "+0.20%", dir: "up", nextEarn: "예시 일정", sec: "예시: 최근 7일 SEC 공시", secUrl: "https://www.google.com/finance/quote/KO:NYSE", issue: "예시 이슈 1줄.", earningNotes: ["예시 어닝콜 요점 1", "예시 어닝콜 요점 2"] },
+      { ticker: "JNJ", name: "Johnson & Johnson (예시)", price: 150.00, chg: "+0.80%", dir: "up", nextEarn: "예시 일정", sec: "예시: 최근 7일 SEC 공시", secUrl: "https://www.google.com/finance/quote/JNJ:NYSE", issue: "예시 이슈 1줄.", earningNotes: ["예시 어닝콜 요점 1", "예시 어닝콜 요점 2"] },
+      { ticker: "XOM", name: "Exxon Mobil (예시)", price: 110.00, chg: "-1.20%", dir: "down", nextEarn: "예시 일정", sec: "예시: 최근 7일 SEC 공시", secUrl: "https://www.google.com/finance/quote/XOM:NYSE", issue: "예시 이슈 1줄.", earningNotes: ["예시 어닝콜 요점 1", "예시 어닝콜 요점 2"] }
+    ];
+
+    const watchlistData = [
+      { sym: "GOOGL", sec: "AI·소프트웨어", price: "$150.00", chg: 1.20, reason: "예시 변동 사유", url: "https://www.google.com/finance/quote/GOOGL:NASDAQ" },
+      { sym: "AMZN", sec: "이커머스·클라우드", price: "$180.00", chg: -0.80, reason: "예시 변동 사유", url: "https://www.google.com/finance/quote/AMZN:NASDAQ" },
+      { sym: "NVDA", sec: "반도체", price: "$120.00", chg: -3.50, reason: "±3% 이상 예시", url: "https://www.google.com/finance/quote/NVDA:NASDAQ" },
+      { sym: "INTC", sec: "반도체", price: "$30.00", chg: 0.40, reason: "예시 변동 사유", url: "https://www.google.com/finance/quote/INTC:NASDAQ" },
+      { sym: "PG", sec: "필수소비재", price: "$160.00", chg: 0.60, reason: "예시 변동 사유", url: "https://www.google.com/finance/quote/PG:NYSE" },
+      { sym: "PEP", sec: "필수소비재", price: "$170.00", chg: 3.10, reason: "±3% 이상 예시", url: "https://www.google.com/finance/quote/PEP:NASDAQ" },
+      { sym: "NEE", sec: "전력·유틸리티", price: "$70.00", chg: -0.30, reason: "예시 변동 사유", url: "https://www.google.com/finance/quote/NEE:NYSE" },
+      { sym: "DUK", sec: "전력·유틸리티", price: "미확인", chg: 0.00, reason: "예시: 종가 미확인 표기", url: "https://www.google.com/finance/quote/DUK:NYSE" }
+    ];
+
+    let state = {
+      krTheme: false, darkMode: false, selectedMacroId: "SPX",
+      newsFilter: "ALL", usPolFilter: "ALL", voiceFilter: "ALL", calFilter: "ALL",
+      watchView: "TABLE", moversOnly: false,
+      readIds: JSON.parse(localStorage.getItem("mb_read_ids") || "[]"),
+      checkedIds: JSON.parse(localStorage.getItem("mb_check_ids") || "[]"),
+      positions: JSON.parse(localStorage.getItem("mb_positions_v1") || "{}")
+    };
+
+    document.addEventListener("click", function(e) {
+      const a = e.target.closest("a[href^='http']");
+      if (a) {
+        const href = a.getAttribute("href");
+        const bar = document.getElementById("urlBar");
+        const inp = document.getElementById("urlBarInput");
+        if (bar && inp) {
+          inp.value = href;
+          bar.classList.add("show");
+          if (navigator.clipboard) navigator.clipboard.writeText(href).catch(() => {});
+        }
+      }
+    });
+
+    function copyUrlBar() {
+      const inp = document.getElementById("urlBarInput");
+      inp.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(inp.value).catch(() => {});
+    }
+
+    function downloadHtml() {
+      const blob = new Blob([document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "morning_market_briefing.html";
+      a.click();
+    }
+
+    function toggleColorScheme() {
+      state.krTheme = !state.krTheme;
+      document.body.classList.toggle("kr-theme", state.krTheme);
+      document.getElementById("colorToggleBtn").textContent = state.krTheme ? "색상: 한국식 (상승 적색)" : "색상: 미국식 (상승 녹색)";
+      renderIntradayChart(); renderMacro(); renderWatchlist();
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle("dark", state.darkMode);
+      document.getElementById("darkToggleBtn").textContent = state.darkMode ? "라이트 모드" : "다크 모드";
+      renderIntradayChart();
+    }
+
+    function selectMacroChart(id) {
+      const item = macroData.find(m => m.id === id);
+      if (!item || !item.series) return;
+      state.selectedMacroId = id;
+      renderIntradayChart(); renderMacro();
+    }
+
+    function renderIntradayChart() {
+      const chartable = macroData.filter(m => m.series);
+      document.getElementById("intradayTabs").innerHTML = chartable.map(m => `
+        <button class="btn ${m.id === state.selectedMacroId ? 'active' : ''}" style="padding:4px 8px; font-size:11px;" onclick="selectMacroChart('${m.id}')">${m.id}</button>
+      `).join("");
+      const item = chartable.find(m => m.id === state.selectedMacroId) || chartable[0];
+      const vals = item.series.map(s => s.v);
+      const openV = vals[0], closeV = vals[vals.length - 1];
+      const highV = Math.max(...vals), lowV = Math.min(...vals);
+      const diff = closeV - item.prevClose;
+      const pct = ((diff / item.prevClose) * 100).toFixed(2);
+      document.getElementById("chartTitle").textContent = `${item.name} — 시간별 흐름`;
+      document.getElementById("intradayOhlc").innerHTML = `
+        <span>전일종가: <strong>${item.prevClose}</strong></span>
+        <span>시가: <strong>${openV}</strong></span>
+        <span>고가: <strong>${highV}</strong></span>
+        <span>저가: <strong>${lowV}</strong></span>
+        <span>종가: <strong>${closeV}</strong> (${diff >= 0 ? '+' : ''}${pct}%)</span>`;
+      const svg = document.getElementById("intradaySvg");
+      const W = 900, H = 200, padX = 40, padY = 20;
+      const allVals = [...vals, item.prevClose];
+      const minY = Math.min(...allVals), maxY = Math.max(...allVals);
+      const spanY = (maxY - minY) || 1;
+      const getX = i => padX + (i / (vals.length - 1)) * (W - padX * 2);
+      const getY = v => H - padY - ((v - minY) / spanY) * (H - padY * 2);
+      const isUp = closeV >= item.prevClose;
+      const lineColor = isUp ? (state.krTheme ? "#dc2626" : "#15803d") : (state.krTheme ? "#2563eb" : "#b91c1c");
+      const prevY = getY(item.prevClose);
+      const points = vals.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
+      svg.innerHTML = `
+        <line x1="${padX}" y1="${prevY.toFixed(1)}" x2="${W - padX}" y2="${prevY.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1.2" />
+        <polyline fill="none" stroke="${lineColor}" stroke-width="2.5" points="${points}" />
+        ${vals.map((v, i) => `<circle cx="${getX(i).toFixed(1)}" cy="${getY(v).toFixed(1)}" r="4.5" fill="${lineColor}" onmouseover="showTooltip('${item.series[i].t}', '${v}', '${item.prevClose}')" />`).join("")}`;
+    }
+
+    function showTooltip(timeStr, valStr, prevStr) {
+      const v = parseFloat(valStr), p = parseFloat(prevStr);
+      const pct = (((v - p) / p) * 100).toFixed(2);
+      document.getElementById("chartTooltip").innerHTML = `<strong>${timeStr}</strong> · 수치: <strong>${valStr}</strong> (${pct >= 0 ? '+' : ''}${pct}%)`;
+    }
+
+    function buildSparkline(series, dir) {
+      if (!series) return "";
+      const vals = series.map(s => s.v);
+      const min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+      const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * 64},${22 - ((v - min) / span) * 18}`).join(" ");
+      const color = dir === "up" ? (state.krTheme ? "#dc2626" : "#15803d") : dir === "down" ? (state.krTheme ? "#2563eb" : "#b91c1c") : "#64748b";
+      return `<svg width="64" height="24"><polyline fill="none" stroke="${color}" stroke-width="1.8" points="${pts}" /></svg>`;
+    }
+
+    function renderMacro() {
+      document.getElementById("macroGrid").innerHTML = macroData.map(m => `
+        <div class="macro-card ${m.id === state.selectedMacroId ? 'selected' : ''}" onclick="selectMacroChart('${m.id}')">
+          <div>
+            <div class="macro-top"><span class="macro-name">${m.name}</span><span class="badge ${m.dir}">${m.change}</span></div>
+            <div class="macro-val-row"><div class="macro-val">${m.value}</div>${buildSparkline(m.series, m.dir)}</div>
+            <div class="macro-note">${m.note}</div>
+          </div>
+          <div class="macro-meta" onclick="event.stopPropagation()">
+            <span>${m.time}</span>
+            <a href="${m.url}" target="_blank" rel="noopener noreferrer">${m.source} ↗</a>
+          </div>
+        </div>`).join("");
+    }
+
+    function renderPremarket() {
+      document.getElementById("premarketBody").innerHTML = premarketData.map(p => `
+        <tr><td><strong>${p.ticker}</strong></td><td class="mono">${p.reg}</td><td class="mono">${p.after}</td>
+        <td><span class="badge ${p.dir}">${p.afterChg}</span></td><td class="mono">${p.pre}</td>
+        <td class="mono" style="font-size:11.5px;">${p.time}</td><td>${p.note}</td></tr>`).join("");
+    }
+
+    function filterCalendar(cat, btn) {
+      state.calFilter = cat;
+      btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const list = state.calFilter === "ALL" ? calendarData : calendarData.filter(c => c.type === state.calFilter);
+      document.getElementById("calendarBody").innerHTML = list.map(c => `
+        <tr><td class="mono"><strong>${c.date}</strong></td><td class="mono">${c.kst}</td>
+        <td><span class="cat-tag">${c.type}</span></td><td>${c.title}</td><td class="mono">${c.tickers}</td>
+        <td><span class="badge ${c.status.includes('미확정') ? 'warn' : 'flat'}">${c.status}</span></td></tr>`).join("");
+    }
+
+    function filterUsPol(cat, btn) {
+      state.usPolFilter = cat;
+      btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderUsPol();
+    }
+
+    function renderUsPol() {
+      const list = state.usPolFilter === "ALL" ? usPolData : usPolData.filter(p => p.cat === state.usPolFilter);
+      document.getElementById("usPolGrid").innerHTML = list.map(p => `
+        <div class="card">
+          <div class="card-top"><span class="cat-tag">${p.catLabel}</span></div>
+          <div class="card-title">${p.title}</div>
+          <div class="card-summary">${p.summary}</div>
+          <ul style="margin-left:16px; font-size:12px; color:var(--text-muted);">${p.facts.map(f => `<li style="margin-bottom:4px;">${f}</li>`).join("")}</ul>
+          <div class="card-footer"><span>출처: ${p.source}</span><a href="${p.url}" target="_blank" rel="noopener noreferrer">원문 확인 ↗</a></div>
+        </div>`).join("");
+    }
+
+    function filterNews(cat, btn) {
+      state.newsFilter = cat;
+      btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderNews();
+    }
+
+    function toggleDeepDive(id) {
+      const el = document.getElementById("dd-" + id);
+      if (el) el.classList.toggle("open");
+    }
+
+    function toggleRead(id) {
+      state.readIds = state.readIds.includes(id) ? state.readIds.filter(x => x !== id) : [...state.readIds, id];
+      localStorage.setItem("mb_read_ids", JSON.stringify(state.readIds));
+      renderNews();
+    }
+
+    function renderNews() {
+      const q = (document.getElementById("newsSearch").value || "").toLowerCase();
+      const filtered = newsData.filter(n => {
+        const matchCat = state.newsFilter === "ALL" || n.cat === state.newsFilter;
+        const matchQ = !q || n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById("readCounter").textContent = `열독 진도: ${state.readIds.length} / ${newsData.length} 읽음`;
+      document.getElementById("newsGrid").innerHTML = filtered.map(n => {
+        const isRead = state.readIds.includes(n.id);
+        return `
+          <div class="card ${isRead ? 'read' : ''}">
+            <div class="card-top"><span class="cat-tag">${n.catLabel}</span>
+              <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="toggleRead('${n.id}')">${isRead ? '읽음 취소' : '읽음 체크'}</button></div>
+            <div class="card-title">${n.title}</div>
+            <div class="card-summary">${n.summary}</div>
+            <button class="btn" style="font-size:11px;" onclick="toggleDeepDive('${n.id}')">심층 분석 펼치기 ▾</button>
+            <div id="dd-${n.id}" class="deep-dive"><ul>${n.facts.map(f => `<li>${f}</li>`).join("")}</ul></div>
+            <div class="card-footer"><span>출처: ${n.source}</span><a href="${n.url}" target="_blank" rel="noopener noreferrer">원문 확인 ↗</a></div>
+          </div>`;
+      }).join("");
+    }
+
+    function filterVoices(grp, btn) {
+      state.voiceFilter = grp;
+      btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderVoices();
+    }
+
+    function renderVoices() {
+      const list = state.voiceFilter === "ALL" ? voicesData : voicesData.filter(v => v.group === state.voiceFilter);
+      document.getElementById("voicesGrid").innerHTML = list.map(v => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div><div style="font-weight:800; font-size:14px;">${v.name}</div><div style="font-size:11.5px; color:var(--text-faint);">${v.role}</div></div>
+            <span class="badge ${v.stanceClass}">${v.stance}</span>
+          </div>
+          <div class="mono" style="font-size:11px; color:var(--text-faint); margin-top:6px;">기준 일시: ${v.date}</div>
+          <div class="voice-quote">${v.quote}</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">${v.interp}</div>
+          <div style="font-size:11px; text-align:right;"><a href="${v.url}" target="_blank" rel="noopener noreferrer">원문 출처: ${v.source} ↗</a></div>
+        </div>`).join("");
+    }
+
+    function toggleCheck(id) {
+      state.checkedIds = state.checkedIds.includes(id) ? state.checkedIds.filter(x => x !== id) : [...state.checkedIds, id];
+      localStorage.setItem("mb_check_ids", JSON.stringify(state.checkedIds));
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      document.getElementById("checkProgress").textContent = `${state.checkedIds.length} / ${checklistData.length} 점검 완료`;
+      document.getElementById("checkList").innerHTML = checklistData.map((c, i) => {
+        const done = state.checkedIds.includes(c.id);
+        return `<div class="check-item ${done ? 'done' : ''}" onclick="toggleCheck('${c.id}')">
+            <input type="checkbox" ${done ? 'checked' : ''} style="margin-top:3px;" />
+            <div><strong>${i + 1}.</strong> ${c.text}</div></div>`;
+      }).join("");
+    }
+
+    function updatePosition(ticker, field, val, currentPrice) {
+      if (!state.positions[ticker]) state.positions[ticker] = { qty: "", avg: "" };
+      state.positions[ticker][field] = val;
+      localStorage.setItem("mb_positions_v1", JSON.stringify(state.positions));
+      renderPnLResult(ticker, currentPrice);
+    }
+
+    function renderPnLResult(ticker, currentPrice) {
+      const pos = state.positions[ticker] || { qty: "", avg: "" };
+      const qty = parseFloat(pos.qty), avg = parseFloat(pos.avg);
+      const el = document.getElementById("pnl-res-" + ticker);
+      if (!el) return;
+      if (qty > 0 && avg > 0) {
+        const cost = qty * avg, val = qty * currentPrice, diff = val - cost;
+        const pct = ((currentPrice - avg) / avg) * 100;
+        const cls = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+        el.innerHTML = `평가금액: <strong>$${val.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</strong> · 손익: <span class="badge ${cls}">${diff >= 0 ? '+' : ''}$${diff.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</span>`;
+      } else {
+        el.innerHTML = `수량과 평단($) 입력 시 종가($${currentPrice.toFixed(2)}) 기준 평가금액·손익(%) 자동 계산`;
+      }
+    }
+
+    function renderHoldings() {
+      document.getElementById("holdingsGrid").innerHTML = holdingsData.map(h => {
+        const pos = state.positions[h.ticker] || { qty: "", avg: "" };
+        return `
+          <div class="card">
+            <div class="holding-head">
+              <div><span class="ticker-lg">${h.ticker}</span><span style="font-size:12px; color:var(--text-faint); margin-left:6px;">${h.name}</span></div>
+              <div style="text-align:right;"><div class="mono" style="font-size:17px; font-weight:800;">$${h.price.toFixed(2)}</div><span class="badge ${h.dir}">${h.chg}</span></div>
+            </div>
+            <div class="holding-block"><span class="holding-label">다음 실적 발표일:</span> ${h.nextEarn}</div>
+            <div class="holding-block"><span class="holding-label">최근 7일 SEC 공시:</span> <a href="${h.secUrl}" target="_blank" rel="noopener noreferrer">${h.sec} ↗</a></div>
+            <div class="holding-block"><span class="holding-label">고유 이슈:</span> ${h.issue}</div>
+            <div class="holding-block"><span class="holding-label">최근 분기 어닝콜 요점:</span>
+              <ul style="margin-left:16px; margin-top:4px; color:var(--text-muted); font-size:12px;">${h.earningNotes.map(n => `<li>${n}</li>`).join("")}</ul></div>
+            <div class="pnl-box">
+              <div style="font-weight:700;">보유 포지션 평가손익 계산기</div>
+              <div class="pnl-inputs">
+                <span>${h.ticker}</span>
+                <input type="number" placeholder="수량(주)" value="${pos.qty}" oninput="updatePosition('${h.ticker}', 'qty', this.value, ${h.price})" />
+                <span>주 @ $</span>
+                <input type="number" step="0.01" placeholder="평단($)" value="${pos.avg}" oninput="updatePosition('${h.ticker}', 'avg', this.value, ${h.price})" />
+              </div>
+              <div id="pnl-res-${h.ticker}" style="margin-top:6px; color:var(--text-muted);"></div>
+            </div>
+          </div>`;
+      }).join("");
+      holdingsData.forEach(h => renderPnLResult(h.ticker, h.price));
+    }
+
+    function setWatchView(view) {
+      state.watchView = view;
+      document.getElementById("viewTableBtn").classList.toggle("active", view === "TABLE");
+      document.getElementById("viewHeatBtn").classList.toggle("active", view === "HEATMAP");
+      document.getElementById("watchTableWrap").style.display = view === "TABLE" ? "block" : "none";
+      document.getElementById("watchHeatmapWrap").style.display = view === "HEATMAP" ? "grid" : "none";
+      renderWatchlist();
+    }
+
+    function toggleMoversOnly() {
+      state.moversOnly = !state.moversOnly;
+      document.getElementById("moverOnlyBtn").classList.toggle("active", state.moversOnly);
+      renderWatchlist();
+    }
+
+    function getTileStyle(chg) {
+      const isKr = state.krTheme;
+      if (Math.abs(chg) < 0.01) return "background:var(--surface-alt); color:var(--text-muted); border:1px solid var(--border);";
+      if (chg > 0) {
+        const strong = chg >= 3;
+        return isKr ? (strong ? "background:#dc2626; color:#fff;" : "background:#fca5a5; color:#111827;")
+                    : (strong ? "background:#15803d; color:#fff;" : "background:#86efac; color:#111827;");
+      } else {
+        const strong = chg <= -3;
+        return isKr ? (strong ? "background:#2563eb; color:#fff;" : "background:#93c5fd; color:#111827;")
+                    : (strong ? "background:#b91c1c; color:#fff;" : "background:#fca5a5; color:#111827;");
+      }
+    }
+
+    function renderWatchlist() {
+      const q = (document.getElementById("watchSearch").value || "").toLowerCase();
+      const filtered = watchlistData.filter(w => {
+        const matchMover = !state.moversOnly || Math.abs(w.chg) >= 3.0;
+        const matchQ = !q || w.sym.toLowerCase().includes(q) || w.sec.toLowerCase().includes(q) || w.reason.toLowerCase().includes(q);
+        return matchMover && matchQ;
+      });
+      document.getElementById("watchTableBody").innerHTML = filtered.map(w => {
+        const cls = w.chg > 0 ? "up" : w.chg < 0 ? "down" : "flat";
+        const chgStr = w.chg === 0 ? "미확인" : `${w.chg >= 0 ? '+' : ''}${w.chg.toFixed(2)}%`;
+        return `<tr><td class="mono"><strong>${w.sym}</strong></td><td>${w.sec}</td><td class="mono">${w.price}</td>
+            <td><span class="badge ${cls}">${chgStr}</span></td><td>${w.reason}</td>
+            <td><a href="${w.url}" target="_blank" rel="noopener noreferrer">링크 ↗</a></td></tr>`;
+      }).join("");
+      const sectors = {};
+      filtered.forEach(w => { if (!sectors[w.sec]) sectors[w.sec] = []; sectors[w.sec].push(w); });
+      document.getElementById("watchHeatmapWrap").innerHTML = Object.keys(sectors).map(sec => `
+        <div class="sector-box">
+          <div class="sector-title">${sec} (${sectors[sec].length})</div>
+          <div class="tile-grid">
+            ${sectors[sec].map(w => `
+              <a href="${w.url}" target="_blank" rel="noopener noreferrer" class="tile" style="display:block; text-decoration:none; ${getTileStyle(w.chg)}">
+                <div class="tile-sym">${w.sym}</div>
+                <div class="tile-chg">${w.chg === 0 ? "미확인" : (w.chg >= 0 ? "+" : "") + w.chg.toFixed(2) + "%"}</div>
+              </a>`).join("")}
+          </div>
+        </div>`).join("");
+    }
+
+    renderIntradayChart(); renderMacro(); renderPremarket(); renderCalendar(); renderUsPol();
+    renderNews(); renderVoices(); renderChecklist(); renderHoldings(); renderWatchlist();
+  </script>
+</body>
+</html>

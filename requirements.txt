@@ -1,0 +1,6 @@
+yfinance
+feedparser
+beautifulsoup4
+requests
+matplotlib
+pillow
