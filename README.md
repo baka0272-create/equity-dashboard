@@ -1,18 +1,18 @@
 # Equity Dashboard (한국어 finviz 스타일)
 
-개인 열람용 한국어 주식 대시보드 프로토타입입니다. 리타 스키터 모닝 데일리를 이 화면으로 발전시키는 것이 목표입니다.
+개인 열람용 한국어 주식 대시보드 프로토타입입니다. 모닝 마켓 브리핑을 한 화면에서 보려는 목적으로 만들었습니다.
 
-A personal-use, Korean-language finviz-style market dashboard prototype. The Rita Skeeter morning briefing is meant to evolve into this UI.
+A personal-use, Korean-language finviz-style market dashboard prototype for a morning market briefing.
 
 ## 프로토타입 상태 / Prototype status
 
-메인 페이지(`index.html`, GitHub Pages용)는 Google Gemini로 만든 단일 HTML 장전 브리핑 화면을 다듬어 넣을 예정입니다. **지금 이 저장소에는 아직 `index.html`이 없습니다.** (공유 링크·채팅본을 이 환경에서 안전하게 읽지 못해, 예시 티커로 정리한 뒤에 추가해야 합니다.)
+메인 페이지(`index.html`)는 Google Gemini로 만든 단일 HTML 장전 브리핑 화면을 정리한 것입니다. 실제 보유 종목은 넣지 않았고, 수치는 예시 데이터로 표시합니다. GitHub Pages에서 바로 열 수 있습니다: <https://baka0272-create.github.io/equity-dashboard/>.
 
-The main page was prototyped with Gemini as a single-file HTML “MORNING MARKET BRIEFING” and is being cleaned up (real holdings replaced with clearly generic example tickers; prices marked as sample data). It is not in the tree yet.
+The main page was prototyped with Gemini as a single-file HTML “MORNING MARKET BRIEFING.” Real holdings were replaced with generic example tickers, and prices are marked as sample data.
 
 ## 스택 / Stack
 
-- 프론트: 단일 HTML (예정, GitHub Pages)
+- 프론트: 단일 HTML (`index.html`, GitHub Pages)
 - 데이터 수집: Python (`data-layer/`, `daily/`)
 - 시세: yfinance, Finnhub, FMP, Alpha Vantage, FRED, ECOS, Tiingo 등 **무료/개인 이용 API**. 15분 지연 시세도 가능합니다.
 - 뉴스: 키 없는 RSS(연합·인포맥스·CNBC 등). 헤드라인과 링크만 사용합니다.
@@ -49,6 +49,11 @@ python3 daily/idx.py
 포함하지 않은 것: 실제 보유 종목·수량, 캐시된 시세/뉴스 JSON, 라이선스 데이터, 제3자 언론사 로고, 내부 브리핑 원문.
 
 ## 화면 (index.html)
+
 `index.html`은 Gemini로 프로토타입한 모닝 브리핑 대시보드를 정리한 것입니다. 모든 수치·뉴스·종목은 **예시 데이터**입니다. GitHub Pages로 바로 열 수 있습니다.
 
 The `index.html` front page was prototyped with Gemini and cleaned up; all figures, news and tickers are sample data.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
